@@ -1,3 +1,2 @@
 classTweaker    v2  official
 accessible  field   net/minecraft/world/entity/projectile/arrow/AbstractArrow   pickupItemStack Lnet/minecraft/world/item/ItemStack;
-accessible  method  net/minecraft/client/renderer/feature/ItemFeatureRenderer   useTransparentGlint (Lnet/minecraft/client/renderer/rendertype/RenderType;)Z

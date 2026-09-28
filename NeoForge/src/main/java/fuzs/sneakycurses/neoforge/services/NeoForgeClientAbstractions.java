@@ -13,8 +13,8 @@ public final class NeoForgeClientAbstractions implements ClientAbstractions {
         return new VertexConsumerWrapper(vertexConsumer) {
             @Override
             public VertexConsumer addVertex(float x, float y, float z) {
-                super.addVertex(x, y, z);
-                return super.setColor(color);
+                this.parent.addVertex(x, y, z).setColor(color);
+                return this;
             }
 
             @Override

@@ -10,7 +10,6 @@ import fuzs.sneakycurses.common.init.ModRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentNames;
@@ -22,6 +21,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -34,19 +34,16 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
-import java.util.Random;
-import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
 
 public class ItemTooltipHandler {
     private static final Map<Enchantment, Integer> ENCHANTMENT_IDS = new MapMaker().weakKeys()
             .concurrencyLevel(1)
             .makeMap();
-    private static final Random RANDOM = new Random();
+    private static final RandomSource RANDOM = RandomSource.create();
 
     private static int currentScreenSeed;
 
-    public static void onAfterInit(Screen screen, int screenWidth, int screenHeight, List<AbstractWidget> widgets, UnaryOperator<AbstractWidget> addWidget, Consumer<AbstractWidget> removeWidget) {
+    public static void onAfterInit(Screen screen, int screenWidth, int screenHeight) {
         setFreshSeed();
     }
 
@@ -134,7 +131,7 @@ public class ItemTooltipHandler {
     }
 
     private static Component getLoreForWidth(Font font) {
-        double maxWidth = RANDOM.nextGaussian(100, 20);
+        double maxWidth = 100.0 + 20.0 * RANDOM.nextGaussian();
         FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(font, (int) maxWidth);
         return ComponentHelper.getAsComponent(formattedText);
     }

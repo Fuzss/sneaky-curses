@@ -1,18 +1,14 @@
 package fuzs.sneakycurses.common.client.renderer.rendertype;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.*;
 import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.client.packs.TransformingPackResources;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.rendertype.*;
 
 import java.util.Map;
@@ -23,13 +19,17 @@ import java.util.Map;
  * The render types use a dynamically generated copy of the glint textures that is converted to grayscale and brightened
  * to support dying via a custom vertex consumer implementation at
  * {@link fuzs.sneakycurses.common.services.ClientAbstractions#getEntityOutlineGenerator(VertexConsumer, int)}.
+ * <p>
+ * On Minecraft 26.3 base layers are drawn together with the glint in a single pass. We draw the base without a glint
+ * instead and append a separate glint overlay that respects the color parameters of the vertex consumer.
  */
 public final class ModRenderTypes {
     /**
      * @see RenderPipelines#GLINT
      */
     public static final RenderPipeline GLINT_RENDER_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withBindGroupLayout(BindGroupLayouts.FOG)
             .withLocation(SneakyCurses.id("pipeline/glint"))
             .withVertexShader(SneakyCurses.id("core/glint"))
@@ -52,6 +52,7 @@ public final class ModRenderTypes {
                     .withTexture("Sampler0", TransformingPackResources.ENCHANTED_GLINT_ITEM)
                     .setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
                     .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+                    .withForcedSolidModelPhase()
                     .createRenderSetup());
     /**
      * @see RenderTypes#GLINT_TRANSLUCENT
@@ -61,7 +62,6 @@ public final class ModRenderTypes {
             RenderSetup.builder(GLINT_RENDER_PIPELINE)
                     .withTexture("Sampler0", TransformingPackResources.ENCHANTED_GLINT_ITEM)
                     .setTextureTransform(TextureTransform.GLINT_TEXTURING)
-                    .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
                     .createRenderSetup());
     /**
      * @see RenderTypes#GLINT
@@ -78,15 +78,20 @@ public final class ModRenderTypes {
             RenderSetup.builder(GLINT_RENDER_PIPELINE)
                     .withTexture("Sampler0", TransformingPackResources.ENCHANTED_GLINT_ITEM)
                     .setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
+                    .withForcedSolidModelPhase()
                     .createRenderSetup());
-    public static final Map<RenderType, RenderType> GLINT_RENDER_TYPES = ImmutableMap.of(RenderTypes.armorEntityGlint(),
-            armorEntityGlint(),
-            RenderTypes.glintTranslucent(),
-            glintTranslucent(),
-            RenderTypes.glint(),
-            glint(),
-            RenderTypes.entityGlint(),
-            entityGlint());
+    public static final Map<RenderType, RenderType> GLINT_RENDER_TYPES = ImmutableMap.<RenderType, RenderType>builder()
+            .put(Sheets.cutoutBlockItemGlintSheet(), glint())
+            .put(Sheets.translucentBlockItemGlintSheet(), glintTranslucent())
+            .put(Sheets.cutoutBlockItemGlintSpecialSheet(), glint())
+            .put(Sheets.translucentBlockItemGlintSpecialSheet(), glintTranslucent())
+            .put(Sheets.cutoutItemGlintSheet(), glint())
+            .put(Sheets.translucentItemGlintSheet(), glintTranslucent())
+            .put(Sheets.cutoutItemGlintSpecialSheet(), glint())
+            .put(Sheets.translucentItemGlintSpecialSheet(), glintTranslucent())
+            .put(RenderTypes.trimmedArmorGlint(), armorEntityGlint())
+            .put(RenderTypes.patternedShieldGlint(), entityGlint())
+            .build();
 
     private ModRenderTypes() {
         // NO-OP

@@ -1,7 +1,7 @@
 package fuzs.sneakycurses.neoforge.client;
 
 import fuzs.puzzleslib.common.api.client.core.v1.ClientModConstructor;
-import fuzs.puzzleslib.neoforge.api.data.v2.core.DataProviderHelper;
+import fuzs.puzzleslib.neoforge.api.data.v3.core.DataProviderBuilder;
 import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.client.SneakyCursesClient;
 import fuzs.sneakycurses.common.data.client.ModLanguageProvider;
@@ -13,6 +13,6 @@ public class SneakyCursesNeoForgeClient {
 
     public SneakyCursesNeoForgeClient() {
         ClientModConstructor.construct(SneakyCurses.MOD_ID, SneakyCursesClient::new);
-        DataProviderHelper.registerDataProviders(SneakyCurses.MOD_ID, ModLanguageProvider::new);
+        DataProviderBuilder.of(SneakyCurses.MOD_ID).addProvider(ModLanguageProvider::new);
     }
 }

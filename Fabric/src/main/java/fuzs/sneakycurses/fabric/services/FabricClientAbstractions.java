@@ -34,21 +34,31 @@ public final class FabricClientAbstractions implements ClientAbstractions {
 
             @Override
             public VertexConsumer setUv1(int u, int v) {
+                vertexConsumer.setUv1(u, v);
                 return this;
             }
 
             @Override
             public VertexConsumer setUv2(int u, int v) {
+                vertexConsumer.setUv2(u, v);
+                return this;
+            }
+
+            @Override
+            public VertexConsumer setUv3(float u, float v) {
+                vertexConsumer.setUv3(u, v);
                 return this;
             }
 
             @Override
             public VertexConsumer setNormal(float x, float y, float z) {
+                vertexConsumer.setNormal(x, y, z);
                 return this;
             }
 
             @Override
             public VertexConsumer setLineWidth(float width) {
+                vertexConsumer.setLineWidth(width);
                 return this;
             }
         };

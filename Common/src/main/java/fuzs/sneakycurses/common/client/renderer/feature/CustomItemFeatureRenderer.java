@@ -1,25 +1,18 @@
 package fuzs.sneakycurses.common.client.renderer.feature;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fuzs.sneakycurses.common.SneakyCurses;
-import fuzs.sneakycurses.common.client.renderer.rendertype.ModRenderTypes;
 import fuzs.sneakycurses.common.config.ClientConfig;
 import fuzs.sneakycurses.common.config.ServerConfig;
 import fuzs.sneakycurses.common.handler.CurseRevealHandler;
 import fuzs.sneakycurses.common.services.ClientAbstractions;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.function.Function;
@@ -68,29 +61,6 @@ public class CustomItemFeatureRenderer {
         } else {
             return CurseRevealHandler.isItemStackCursed(itemStack, true);
         }
-    }
-
-    /**
-     * @see ItemFeatureRenderer#getFoilBuffer(RenderType, PoseStack.Pose)
-     */
-    public static VertexConsumer getFoilBuffer(Function<RenderType, VertexConsumer> vertexBuilderGetter, RenderType renderType, PoseStack.@Nullable Pose foilDecalPose) {
-        RenderType foilRenderType = getFoilRenderType(renderType);
-        RenderType tintedFoilRenderType = ModRenderTypes.GLINT_RENDER_TYPES.getOrDefault(foilRenderType,
-                foilRenderType);
-        VertexConsumer foilBuffer = applyFoilBufferColor(vertexBuilderGetter.apply(tintedFoilRenderType));
-        if (foilDecalPose != null) {
-            return new SheetedDecalTextureGenerator(foilBuffer, foilDecalPose, 0.0078125F);
-        } else {
-            return foilBuffer;
-        }
-    }
-
-    /**
-     * @see ItemFeatureRenderer#getFoilBuffer(RenderType, PoseStack.Pose)
-     */
-    public static RenderType getFoilRenderType(RenderType baseRenderType) {
-        return ItemFeatureRenderer.useTransparentGlint(baseRenderType) ? RenderTypes.glintTranslucent() :
-                RenderTypes.glint();
     }
 
     /**

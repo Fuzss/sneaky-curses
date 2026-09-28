@@ -1,50 +1,58 @@
 package fuzs.sneakycurses.common.mixin.client;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fuzs.sneakycurses.common.client.renderer.feature.CustomItemFeatureRenderer;
+import fuzs.sneakycurses.common.client.renderer.rendertype.ModRenderTypes;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemFeatureRenderer.class)
 abstract class ItemFeatureRendererMixin extends RenderTypeFeatureRenderer<ItemFeatureRenderer.Submit> {
+    @Shadow
+    @Final
+    private QuadInstance quadInstance;
 
-    @ModifyVariable(method = "prepareFoilSubmit", at = @At("STORE"))
-    private PoseStack.Pose prepareFoilSubmit(PoseStack.Pose foilDecalPose, ItemFeatureRenderer.Submit submit) {
-        // Extend this case to also cover our SPECIAL_CURSE foil type.
-        ItemStackRenderState.FoilType foilType = submit.foilType();
-        if (foilType == CustomItemFeatureRenderer.SPECIAL_CURSE_FOIL_TYPE) {
-            PoseStack.Pose pose = submit.pose();
-            return computeFoilDecalPose(submit.displayContext(), pose);
-        } else {
-            return foilDecalPose;
+    @ModifyVariable(method = "prepareMainSubmit", at = @At("STORE"))
+    private ItemStackRenderState.FoilType prepareMainSubmit(ItemStackRenderState.FoilType foilType) {
+        return CustomItemFeatureRenderer.isCurseFoilType(foilType) ? ItemStackRenderState.FoilType.NONE : foilType;
+    }
+
+    @Inject(method = "prepareMainSubmit", at = @At("TAIL"))
+    private void prepareMainSubmit(ItemFeatureRenderer.Submit submit, CallbackInfo callbackInfo) {
+        if (!CustomItemFeatureRenderer.isCurseFoilType(submit.foilType())) {
+            return;
+        }
+
+        boolean special = submit.foilType() == CustomItemFeatureRenderer.SPECIAL_CURSE_FOIL_TYPE;
+        PoseStack.Pose foilDecalPose = special ? computeFoilDecalPose(submit.displayContext(), submit.pose()) : null;
+        for (BakedQuad quad : submit.quads()) {
+            RenderType renderType = ModRenderTypes.GLINT_RENDER_TYPES.getOrDefault(quad.materialInfo()
+                    .itemGlintRenderType(), ModRenderTypes.glint());
+            VertexConsumer buffer = CustomItemFeatureRenderer.applyFoilBufferColor(this.getVertexBuilder(renderType));
+            if (foilDecalPose != null) {
+                buffer = new SheetedDecalTextureGenerator(buffer, foilDecalPose, 0.0078125F);
+            }
+
+            buffer.putBakedQuad(submit.pose(), quad, this.quadInstance);
         }
     }
 
     @Shadow
     private static PoseStack.Pose computeFoilDecalPose(ItemDisplayContext type, PoseStack.Pose pose) {
         throw new UnsupportedOperationException();
-    }
-
-    @ModifyExpressionValue(method = "prepareFoilSubmit",
-                           at = @At(value = "INVOKE",
-                                    target = "Lnet/minecraft/client/renderer/feature/ItemFeatureRenderer;getFoilBuffer(Lnet/minecraft/client/renderer/rendertype/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
-    private VertexConsumer prepareFoilSubmit(VertexConsumer foilBuffer, ItemFeatureRenderer.Submit submit, @Local PoseStack.Pose foilDecalPose, @Local BakedQuad quad) {
-        if (CustomItemFeatureRenderer.isCurseFoilType(submit.foilType())) {
-            return CustomItemFeatureRenderer.getFoilBuffer(this::getVertexBuilder,
-                    quad.materialInfo().itemRenderType(),
-                    foilDecalPose);
-        } else {
-            return foilBuffer;
-        }
     }
 }

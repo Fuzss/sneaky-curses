@@ -3,16 +3,19 @@ package fuzs.sneakycurses.common.client.packs;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.platform.NativeImage;
 import fuzs.puzzleslib.common.api.client.packs.v1.NativeImageHelper;
-import fuzs.puzzleslib.common.api.resources.v1.AbstractModPackResources;
+import fuzs.puzzleslib.common.api.resources.v2.AbstractModPackResources;
 import fuzs.puzzleslib.common.api.util.v1.HSV;
 import fuzs.sneakycurses.common.SneakyCurses;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
@@ -29,6 +32,10 @@ public class TransformingPackResources extends AbstractModPackResources {
     private static final Map<Identifier, Identifier> RESOURCE_LOCATIONS;
 
     private final ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
+
+    public TransformingPackResources(PackType packType, PackLocationInfo location, ResourceMetadata metadata) {
+        super(packType, location, metadata);
+    }
 
     static {
         ImmutableMap.Builder<Identifier, Identifier> builder = ImmutableMap.builder();
@@ -70,7 +77,7 @@ public class TransformingPackResources extends AbstractModPackResources {
                 return null;
             }
         } else {
-            return super.getResource(packType, identifier);
+            return null;
         }
     }
 
@@ -86,5 +93,10 @@ public class TransformingPackResources extends AbstractModPackResources {
                 HSV.saturationFloat(hsvColor),
                 Math.min(1.0F, HSV.valueFloat(hsvColor) * 2.5F));
         return ARGB.color(ARGB.alpha(pixel), rgbColor);
+    }
+
+    @Override
+    public void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
+        // NO-OP
     }
 }

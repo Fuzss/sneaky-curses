@@ -1,6 +1,6 @@
 package fuzs.sneakycurses.common.client.handler;
 
-import fuzs.puzzleslib.common.api.client.renderer.v1.RenderStateExtraData;
+import fuzs.puzzleslib.common.api.client.renderer.v2.RenderStateExtraData;
 import fuzs.puzzleslib.common.api.event.v1.core.EventResult;
 import fuzs.puzzleslib.common.api.network.v4.MessageSender;
 import fuzs.sneakycurses.common.SneakyCurses;

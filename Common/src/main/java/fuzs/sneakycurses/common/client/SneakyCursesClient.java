@@ -7,7 +7,7 @@ import fuzs.puzzleslib.common.api.client.event.v1.gui.ItemTooltipCallback;
 import fuzs.puzzleslib.common.api.client.event.v1.gui.ScreenEvents;
 import fuzs.puzzleslib.common.api.client.event.v1.renderer.ExtractEntityRenderStateCallback;
 import fuzs.puzzleslib.common.api.core.v1.context.PackRepositorySourcesContext;
-import fuzs.puzzleslib.common.api.resources.v1.PackResourcesHelper;
+import fuzs.puzzleslib.common.api.resources.v2.PackResourcesBuilder;
 import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.client.handler.ItemTooltipHandler;
 import fuzs.sneakycurses.common.client.handler.TridentGlintHandler;
@@ -31,9 +31,8 @@ public class SneakyCursesClient implements ClientModConstructor {
 
     @Override
     public void onAddResourcePackFinders(PackRepositorySourcesContext context) {
-        context.registerRepositorySource(PackResourcesHelper.buildClientPack(SneakyCurses.id("grayscale_glint"),
-                TransformingPackResources::new,
-                true));
+        context.registerRepositorySource(PackResourcesBuilder.client(SneakyCurses.id("grayscale_glint"),
+                TransformingPackResources::new).fixedPosition(true).hidden(true).buildRepositorySource());
     }
 
     @Override
