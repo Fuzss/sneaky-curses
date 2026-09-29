@@ -1,36 +1,35 @@
 package fuzs.sneakycurses.common.client.renderer.feature;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.config.ClientConfig;
 import fuzs.sneakycurses.common.config.ServerConfig;
 import fuzs.sneakycurses.common.handler.CurseRevealHandler;
 import fuzs.sneakycurses.common.services.ClientAbstractions;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
-import java.util.Locale;
-import java.util.function.Function;
-
 public class CustomItemFeatureRenderer {
-    private static final Identifier STANDARD_CURSE_LOCATION = SneakyCurses.id("standard_curse");
-    private static final Identifier SPECIAL_CURSE_LOCATION = SneakyCurses.id("special_curse");
-    public static final ItemStackRenderState.FoilType STANDARD_CURSE_FOIL_TYPE = getEnumConstant(STANDARD_CURSE_LOCATION,
-            ItemStackRenderState.FoilType::valueOf);
-    public static final ItemStackRenderState.FoilType SPECIAL_CURSE_FOIL_TYPE = getEnumConstant(SPECIAL_CURSE_LOCATION,
-            ItemStackRenderState.FoilType::valueOf);
+    /**
+     * {@link ItemFeatureRenderer.Submit} carries no cursed marker, and it is created inside
+     * {@link net.minecraft.client.renderer.SubmitNodeCollection#submitItem}, which has no access to the item layer the
+     * flag is stored on. The flag is therefore bound to this scoped value in a separate mixin on
+     * {@link net.minecraft.client.renderer.item.ItemStackRenderState.LayerRenderState#submit(PoseStack,
+     * SubmitNodeCollector, int, int, int)}, from where a mixin on {@link ItemFeatureRenderer.Submit} picks it up when
+     * the submit is constructed.
+     */
+    public static final ScopedValue<Boolean> CURSED_SUBMIT = ScopedValue.newInstance();
+    public static final String CURSED_IDENTITY = SneakyCurses.id("cursed").toString();
+    public static final String NOT_CURSED_IDENTITY = SneakyCurses.id("not_cursed").toString();
 
-    private static <E extends Enum<E>> E getEnumConstant(Identifier identifier, Function<String, E> valueOfInvoker) {
-        return valueOfInvoker.apply(identifier.toDebugFileName().toUpperCase(Locale.ROOT));
-    }
-
-    public static boolean isCurseFoilType(ItemStackRenderState.FoilType foilType) {
-        return foilType == STANDARD_CURSE_FOIL_TYPE || foilType == SPECIAL_CURSE_FOIL_TYPE;
+    public static boolean isCursed(ItemFeatureRenderer.Submit submit) {
+        return ((CursedItemSubmit) (Object) submit).sneakycurses$isCursed();
     }
 
     public static boolean isItemStackCursed(DataComponentMap components) {

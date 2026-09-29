@@ -10,8 +10,9 @@ multiloader {
     mixins {
         clientMixin(
             "EquipmentLayerRendererMixin",
-            "FoilTypeMixin",
             "ItemFeatureRendererMixin",
+            "ItemFeatureRendererSubmitMixin",
+            "LayerRenderStateMixin",
             "ModelFeatureRendererMixin",
             "ModelWrapperMixin",
             "ShieldSpecialRendererMixin",

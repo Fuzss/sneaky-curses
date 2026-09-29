@@ -24,7 +24,6 @@ import java.util.Optional;
 
 @Mixin(ThrownTridentRenderer.class)
 abstract class ThrownTridentRendererMixin extends EntityRenderer<ThrownTrident, ThrownTridentRenderState> {
-
     protected ThrownTridentRendererMixin(EntityRendererProvider.Context context) {
         super(context);
     }

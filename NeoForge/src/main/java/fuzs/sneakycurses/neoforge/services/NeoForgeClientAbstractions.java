@@ -2,6 +2,7 @@ package fuzs.sneakycurses.neoforge.services;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fuzs.sneakycurses.common.services.ClientAbstractions;
+import fuzs.sneakycurses.neoforge.client.renderer.item.CursedLayerRenderState;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 
 public final class NeoForgeClientAbstractions implements ClientAbstractions {
@@ -27,5 +28,15 @@ public final class NeoForgeClientAbstractions implements ClientAbstractions {
                 return this;
             }
         };
+    }
+
+    @Override
+    public boolean isCursed(Object renderState) {
+        return ((CursedLayerRenderState) renderState).sneakycurses$isCursed();
+    }
+
+    @Override
+    public void setCursed(Object renderState, boolean cursed) {
+        ((CursedLayerRenderState) renderState).sneakycurses$setCursed(cursed);
     }
 }

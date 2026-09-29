@@ -1,9 +1,14 @@
 package fuzs.sneakycurses.fabric.services;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.services.ClientAbstractions;
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 
 public final class FabricClientAbstractions implements ClientAbstractions {
+    private static final RenderStateDataKey<Boolean> CURSED_KEY = RenderStateDataKey.create(SneakyCurses.id("cursed")::toString);
+
     /**
      * Copied from {@code OutlineBufferSource.EntityOutlineGenerator} on Minecraft 26.1.
      */
@@ -62,5 +67,15 @@ public final class FabricClientAbstractions implements ClientAbstractions {
                 return this;
             }
         };
+    }
+
+    @Override
+    public boolean isCursed(Object renderState) {
+        return ((FabricRenderState) renderState).getDataOrDefault(CURSED_KEY, false);
+    }
+
+    @Override
+    public void setCursed(Object renderState, boolean cursed) {
+        ((FabricRenderState) renderState).setData(CURSED_KEY, cursed);
     }
 }
