@@ -9,14 +9,16 @@ dependencies {
 multiloader {
     mixins {
         clientMixin(
+            "CuboidItemModelWrapperMixin",
             "EquipmentLayerRendererMixin",
             "ItemFeatureRendererMixin",
             "ItemFeatureRendererSubmitMixin",
             "LayerRenderStateMixin",
-            "ModelFeatureRendererMixin",
-            "ModelWrapperMixin",
+            "RenderTypeMixin",
             "ShieldSpecialRendererMixin",
-            "ThrownTridentRendererMixin"
+            "SpecialModelWrapperMixin",
+            "ThrownTridentRendererMixin",
+            "TridentSpecialRendererMixin"
         )
     }
 }

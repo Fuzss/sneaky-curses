@@ -1,5 +1,6 @@
 package fuzs.sneakycurses.common.client;
 
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import fuzs.puzzleslib.common.api.client.core.v1.ClientModConstructor;
 import fuzs.puzzleslib.common.api.client.core.v1.context.RenderPipelinesContext;
 import fuzs.puzzleslib.common.api.client.event.v1.entity.ClientEntityEvents;
@@ -37,6 +38,11 @@ public class SneakyCursesClient implements ClientModConstructor {
 
     @Override
     public void onRegisterRenderPipelines(RenderPipelinesContext context) {
-        context.registerRenderPipeline(ModRenderTypes.GLINT_RENDER_PIPELINE);
+        for (RenderPipeline renderPipeline : ModRenderTypes.getCursedPipelines()) {
+            context.registerPipeline(renderPipeline);
+        }
+
+        context.registerOitPipelineSet(ModRenderTypes.CURSED_OIT_ITEM_GLINT);
+        context.registerOitPipelineSet(ModRenderTypes.CURSED_OIT_ITEM_GLINT_SPECIAL);
     }
 }
