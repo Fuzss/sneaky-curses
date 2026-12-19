@@ -5,7 +5,8 @@ import fuzs.puzzleslib.common.api.event.v1.data.MutableInt;
 import fuzs.puzzleslib.common.api.event.v1.data.MutableValue;
 import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.config.ServerConfig;
-import fuzs.sneakycurses.common.init.ModRegistry;
+import fuzs.sneakycurses.common.init.ModDataComponentTypes;
+import fuzs.sneakycurses.common.init.ModTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
@@ -31,8 +32,8 @@ public class CurseRevealHandler {
             .toLanguageKey(Registries.elementsDirPath(Registries.ITEM));
 
     public static EventResult onCreateAnvilResult(Player player, ItemStack primaryItemStack, ItemStack secondaryItemStack, MutableValue<ItemStack> outputItemStack, @Nullable String itemName, MutableInt enchantmentLevelCost, MutableInt repairMaterialCost) {
-        if (isAffected(primaryItemStack) && secondaryItemStack.is(ModRegistry.REVEALS_CURSES_ITEM_TAG)
-                && !allCursesRevealed(primaryItemStack)) {
+        if (isAffected(primaryItemStack) && secondaryItemStack.is(ModTags.Items.REVEALS_CURSES) && !allCursesRevealed(
+                primaryItemStack)) {
             ItemStack itemStack = primaryItemStack.copy();
             revealAllCurses(itemStack);
             outputItemStack.accept(itemStack);
@@ -49,8 +50,8 @@ public class CurseRevealHandler {
             if (!(entity instanceof Player player) || !player.getAbilities().invulnerable) {
                 for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
                     ItemStack itemStack = livingEntity.getItemBySlot(equipmentSlot);
-                    if (livingEntity.getEquipmentSlotForItem(itemStack) == equipmentSlot && isItemStackCursed(itemStack, false)
-                            && !allCursesRevealed(itemStack)) {
+                    if (livingEntity.getEquipmentSlotForItem(itemStack) == equipmentSlot && isItemStackCursed(itemStack,
+                            false) && !allCursesRevealed(itemStack)) {
                         if (entity.getRandom().nextDouble()
                                 < SneakyCurses.CONFIG.get(ServerConfig.class).curseRevealChance) {
                             revealAllCurses(itemStack);
@@ -72,12 +73,12 @@ public class CurseRevealHandler {
 
     public static void revealAllCurses(ItemStack itemStack) {
         if (isItemStackCursed(itemStack, false)) {
-            itemStack.set(ModRegistry.REVEAL_CURSES_DATA_COMPONENT_TYPE.value(), Unit.INSTANCE);
+            itemStack.set(ModDataComponentTypes.REVEAL_CURSES.value(), Unit.INSTANCE);
         }
     }
 
     public static boolean allCursesRevealed(ItemStack itemStack) {
-        return itemStack.has(ModRegistry.REVEAL_CURSES_DATA_COMPONENT_TYPE.value());
+        return itemStack.has(ModDataComponentTypes.REVEAL_CURSES.value());
     }
 
     public static boolean isItemStackCursed(ItemStack itemStack, boolean forGlint) {
@@ -94,7 +95,7 @@ public class CurseRevealHandler {
         return itemEnchantments.keySet()
                 .stream()
                 .anyMatch((Holder<Enchantment> holder) -> holder.is(
-                        forGlint ? EnchantmentTags.CURSE : ModRegistry.OBFUSCATED_CURSE_ENCHANTMENT_TAG));
+                        forGlint ? EnchantmentTags.CURSE : ModTags.Enchantments.OBFUSCATED_CURSE));
     }
 
     public static boolean isAffected(ItemStack itemStack) {

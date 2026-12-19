@@ -1,8 +1,7 @@
 package fuzs.sneakycurses.common.client;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import fuzs.puzzleslib.common.api.client.core.v1.ClientModConstructor;
-import fuzs.puzzleslib.common.api.client.core.v1.context.RenderPipelinesContext;
+import fuzs.puzzleslib.common.api.client.core.v2.context.RenderPipelinesContext;
 import fuzs.puzzleslib.common.api.client.event.v1.entity.ClientEntityEvents;
 import fuzs.puzzleslib.common.api.client.event.v1.gui.ItemTooltipCallback;
 import fuzs.puzzleslib.common.api.client.event.v1.gui.ScreenEvents;
@@ -13,7 +12,7 @@ import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.client.handler.ItemTooltipHandler;
 import fuzs.sneakycurses.common.client.handler.TridentGlintHandler;
 import fuzs.sneakycurses.common.client.packs.TransformingPackResources;
-import fuzs.sneakycurses.common.client.renderer.rendertype.ModRenderTypes;
+import fuzs.sneakycurses.common.client.renderer.pipeline.ModRenderPipelines;
 import net.minecraft.client.gui.screens.Screen;
 
 public class SneakyCursesClient implements ClientModConstructor {
@@ -38,11 +37,12 @@ public class SneakyCursesClient implements ClientModConstructor {
 
     @Override
     public void onRegisterRenderPipelines(RenderPipelinesContext context) {
-        for (RenderPipeline renderPipeline : ModRenderTypes.getCursedPipelines()) {
-            context.registerPipeline(renderPipeline);
-        }
-
-        context.registerOitPipelineSet(ModRenderTypes.CURSED_OIT_ITEM_GLINT);
-        context.registerOitPipelineSet(ModRenderTypes.CURSED_OIT_ITEM_GLINT_SPECIAL);
+        context.registerPipeline(ModRenderPipelines.CURSED_ARMOR_GLINT_PIPELINE);
+        context.registerPipeline(ModRenderPipelines.CURSED_ENTITY_GLINT_PIPELINE);
+        context.registerPipeline(ModRenderPipelines.CURSED_GLINT_PIPELINE);
+        context.registerPipeline(ModRenderPipelines.CURSED_ITEM_CUTOUT_GLINT_PIPELINE);
+        context.registerPipeline(ModRenderPipelines.CURSED_ITEM_CUTOUT_GLINT_SPECIAL_PIPELINE);
+        context.registerOitPipeline(ModRenderPipelines::cursedItemTranslucentGlintPipeline);
+        context.registerOitPipeline(ModRenderPipelines::cursedItemTranslucentGlintSpecialPipeline);
     }
 }

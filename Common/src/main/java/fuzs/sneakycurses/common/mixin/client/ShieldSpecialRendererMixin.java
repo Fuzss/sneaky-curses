@@ -2,9 +2,9 @@ package fuzs.sneakycurses.common.mixin.client;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import fuzs.sneakycurses.common.client.renderer.feature.CustomItemFeatureRenderer;
-import fuzs.sneakycurses.common.client.renderer.rendertype.ModRenderTypes;
-import net.minecraft.client.renderer.RenderPipelines;
+import fuzs.sneakycurses.common.client.renderer.pipeline.ModRenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.component.DataComponentMap;
@@ -21,8 +21,8 @@ abstract class ShieldSpecialRendererMixin {
                index = 3)
     public RenderType submit$entitySolidGlint(RenderType renderType, @Local(argsOnly = true) @Nullable DataComponentMap components, @Local SpriteId base) {
         if (components != null && CustomItemFeatureRenderer.isItemStackCursed(components)
-                && renderType.pipeline() == RenderPipelines.ENTITY_SOLID_GLINT) {
-            return ModRenderTypes.entitySolidGlintCursed(base.atlasLocation());
+                && renderType == RenderTypes.entitySolidGlint(base.atlasLocation())) {
+            return ModRenderPipelines.entitySolidGlintCursed(base.atlasLocation());
         } else {
             return renderType;
         }
@@ -34,8 +34,8 @@ abstract class ShieldSpecialRendererMixin {
                index = 3)
     public RenderType submit$patternedGlint(RenderType renderType, @Local(argsOnly = true) @Nullable DataComponentMap components) {
         if (components != null && CustomItemFeatureRenderer.isItemStackCursed(components)
-                && renderType.pipeline() == RenderPipelines.GLINT) {
-            return ModRenderTypes.patternedShieldGlintCursed();
+                && renderType == RenderTypes.patternedShieldGlint()) {
+            return ModRenderPipelines.patternedShieldGlintCursed();
         } else {
             return renderType;
         }

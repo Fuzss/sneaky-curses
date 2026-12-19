@@ -14,24 +14,24 @@ modifications*.
 ## Current shader copies
 
 - `entity_cursed_glint.fsh` — copy of vanilla `core/entity.fsh`. Backs
-  `ModRenderTypes.CURSED_ARMOR_GLINT_PIPELINE` (mirroring
-  `RenderPipelines#ARMOR_CUTOUT_NO_CULL_GLINT`) and
-  `ModRenderTypes.CURSED_ENTITY_GLINT_PIPELINE` (mirroring
-  `RenderPipelines#ENTITY_SOLID_GLINT`), using the vanilla `core/entity` vertex stage.
-- `item_cursed_glint.fsh` — copy of vanilla `core/item.fsh`. Backs the four
-  `ModRenderTypes.CURSED_ITEM_*_GLINT_PIPELINE`s (mirroring the vanilla item glint
-  pipelines) and the OIT sets `CURSED_OIT_ITEM_GLINT` /
-  `CURSED_OIT_ITEM_GLINT_SPECIAL`, using the vanilla `core/item` vertex stage.
+  `ModRenderPipelines.CURSED_ARMOR_GLINT_PIPELINE` (mirroring the
+  `armor_cutout_no_cull_glint` entity variant) and
+  `ModRenderPipelines.CURSED_ENTITY_GLINT_PIPELINE` (mirroring the
+  `solid_glint` entity variant), using the vanilla `core/entity` vertex stage.
+- `item_cursed_glint.fsh` — copy of vanilla `core/item.fsh`. Backs the two cutout
+  `ModRenderPipelines.CURSED_ITEM_*_GLINT_PIPELINE`s (mirroring the vanilla item glint
+  pipelines) and the per-stage OIT pipelines `cursedItemTranslucentGlintPipeline` /
+  `cursedItemTranslucentGlintSpecialPipeline`, using the vanilla `core/item` vertex stage.
 - Separate glint overlays (`CURSED_GLINT_PIPELINE`, used for trimmed armor and
   patterned shields) reuse the vanilla `core/glint` vertex and fragment shaders; only
-  the pipeline copy in `ModRenderTypes` is custom.
+  the pipeline copy in `ModRenderPipelines` is custom.
 
 ## Intent to preserve
 
 Reasoning: vanilla writes a white `ColorModulator` for every render type, so the edits
 are visually identical for vanilla. The mod repurposes `ColorModulator` as the
 per-draw glint tint, written by `RenderTypeMixin` on `RenderType#writeDynamicTransforms`
-for every cursed glint pipeline (`ModRenderTypes.isCursedGlintPipeline`). The base
+for every cursed glint pipeline (`ModRenderPipelines.isCursedGlintPipeline`). The base
 layer must **not** be multiplied by `ColorModulator`, otherwise the whole model would be
 recolored.
 

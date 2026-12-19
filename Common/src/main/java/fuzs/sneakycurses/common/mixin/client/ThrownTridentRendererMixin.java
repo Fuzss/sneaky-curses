@@ -3,13 +3,13 @@ package fuzs.sneakycurses.common.mixin.client;
 import com.llamalad7.mixinextras.sugar.Local;
 import fuzs.puzzleslib.common.api.client.renderer.v2.RenderStateExtraData;
 import fuzs.sneakycurses.common.client.handler.TridentGlintHandler;
-import fuzs.sneakycurses.common.client.renderer.rendertype.ModRenderTypes;
-import net.minecraft.client.renderer.RenderPipelines;
+import fuzs.sneakycurses.common.client.renderer.pipeline.ModRenderPipelines;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownTridentRenderer;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,8 +29,8 @@ abstract class ThrownTridentRendererMixin extends EntityRenderer<ThrownTrident, 
                index = 3)
     public RenderType submit$entitySolidGlint(RenderType renderType, @Local(argsOnly = true) ThrownTridentRenderState tridentState) {
         if (RenderStateExtraData.getOrDefault(tridentState, TridentGlintHandler.IS_TRIDENT_CURSED_KEY, Optional.empty())
-                .orElse(false) && renderType.pipeline() == RenderPipelines.ENTITY_SOLID_GLINT) {
-            return ModRenderTypes.entitySolidGlintCursed(ThrownTridentRenderer.TRIDENT_LOCATION);
+                .orElse(false) && renderType == RenderTypes.entitySolidGlint(ThrownTridentRenderer.TRIDENT_LOCATION)) {
+            return ModRenderPipelines.entitySolidGlintCursed(ThrownTridentRenderer.TRIDENT_LOCATION);
         } else {
             return renderType;
         }

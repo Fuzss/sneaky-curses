@@ -6,10 +6,11 @@ import fuzs.puzzleslib.common.api.util.v1.ComponentHelper;
 import fuzs.sneakycurses.common.SneakyCurses;
 import fuzs.sneakycurses.common.config.ServerConfig;
 import fuzs.sneakycurses.common.handler.CurseRevealHandler;
-import fuzs.sneakycurses.common.init.ModRegistry;
+import fuzs.sneakycurses.common.init.ModTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentNames;
@@ -78,7 +79,7 @@ public class ItemTooltipHandler {
                     enchantment = enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, identifier)).orElse(null);
                 }
 
-                if (enchantment != null && enchantment.is(ModRegistry.OBFUSCATED_CURSE_ENCHANTMENT_TAG)) {
+                if (enchantment != null && enchantment.is(ModTags.Enchantments.OBFUSCATED_CURSE)) {
                     if (enchantmentKey.length == 3) {
                         int enchantmentId = ENCHANTMENT_IDS.computeIfAbsent(enchantment.value(), $ -> RANDOM.nextInt());
                         initSeed(currentScreenSeed + enchantmentId);
@@ -109,7 +110,8 @@ public class ItemTooltipHandler {
 
             // don't show in anvil output slot, since it would reveal curses without actually having to apply the operation
             if (Minecraft.getInstance().gui.screen() instanceof AnvilScreen screen) {
-                Slot hoveredSlot = screen.hoveredSlot;
+                SlotWidget hoveredSlotWidget = screen.getHoveredSlot();
+                Slot hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
                 if (hoveredSlot != null && screen.getMenu().getResultSlot() == hoveredSlot.index
                         && hoveredSlot.getItem() == itemStack) {
                     Slot inputSlot = screen.getMenu().getSlot(0);

@@ -2,7 +2,7 @@ package fuzs.sneakycurses.common.data.tags;
 
 import fuzs.puzzleslib.common.api.data.v3.core.DataProviderContext;
 import fuzs.puzzleslib.common.api.data.v3.tags.AbstractTagsProvider;
-import fuzs.sneakycurses.common.init.ModRegistry;
+import fuzs.sneakycurses.common.init.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.references.ItemIds;
@@ -16,6 +16,6 @@ public class ModItemTagsProvider extends AbstractTagsProvider<Item> {
 
     @Override
     public void addTags(HolderLookup.Provider provider) {
-        this.tag(ModRegistry.REVEALS_CURSES_ITEM_TAG).add(ItemIds.AMETHYST_SHARD);
+        this.tag(ModTags.Items.REVEALS_CURSES).add(ItemIds.AMETHYST_SHARD);
     }
 }

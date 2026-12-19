@@ -2,7 +2,7 @@ package fuzs.sneakycurses.common.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import fuzs.sneakycurses.common.client.renderer.feature.CustomItemFeatureRenderer;
-import fuzs.sneakycurses.common.client.renderer.rendertype.ModRenderTypes;
+import fuzs.sneakycurses.common.client.renderer.pipeline.ModRenderPipelines;
 import net.minecraft.client.model.object.projectile.TridentModel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.special.TridentSpecialRenderer;
@@ -15,7 +15,7 @@ abstract class TridentSpecialRendererMixin {
                            at = @At(value = "INVOKE",
                                     target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entitySolidGlint(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
     public RenderType submit$entitySolidGlint(RenderType renderType) {
-        return CustomItemFeatureRenderer.CURSED_SUBMIT.orElse(false) ? ModRenderTypes.entitySolidGlintCursed(TridentModel.TEXTURE) :
+        return CustomItemFeatureRenderer.CURSED_SUBMIT.orElse(false) ? ModRenderPipelines.entitySolidGlintCursed(TridentModel.TEXTURE) :
                 renderType;
     }
 }

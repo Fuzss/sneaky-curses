@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.joml.Vector4f;
@@ -52,7 +53,7 @@ public class CustomItemFeatureRenderer {
     }
 
     public static Vector4f getCursedGlintColor() {
-        int color = ARGB.opaque(SneakyCurses.CONFIG.get(ClientConfig.class).cursedGlintColor.getTextureDiffuseColor());
-        return ARGB.vector4fFromARGB32(color);
+        int tintColor = CommonColors.TEXTURE_TINT_COLORS.pick(SneakyCurses.CONFIG.get(ClientConfig.class).cursedGlintColor);
+        return ARGB.vector4fFromARGB32(ARGB.opaque(tintColor));
     }
 }
